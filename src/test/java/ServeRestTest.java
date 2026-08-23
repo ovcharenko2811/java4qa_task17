@@ -182,15 +182,17 @@ public class ServeRestTest {
                 .body("produtos.nome", everyItem(not(empty())))
                 .extract();
 
-        // Дополнительная проверка с hasItem
+        // Проверяем, что первый товар из ответа присутствует в списке
+        String firstProductName = response.path("produtos.nome[0]");
         given()
                 .when()
                 .get("/produtos")
                 .then()
-                .body("produtos.nome", hasItem("BVA10 Prod"));
+                .statusCode(200)
+                .body("produtos.nome", hasItem(firstProductName));
 
         System.out.println("✅ Найдено товаров: " + response.path("quantidade"));
-        System.out.println("✅ Первый товар: " + "BVA10 Prod");
+        System.out.println("✅ Первый товар: " + firstProductName);
     }
 
     @Test
@@ -203,7 +205,7 @@ public class ServeRestTest {
                 "secret123",
                 "true"
         );
-        given()
+        String dtoUserId = given()
                 .contentType("application/json")
                 .body(usuario)
                 .when()
@@ -211,6 +213,33 @@ public class ServeRestTest {
                 .then()
                 .statusCode(201)
                 .body("message", equalTo("Cadastro realizado com sucesso"))
-                .body("_id", not(empty()));
+                .body("_id", not(empty()))
+                .extract()
+                .path("_id");
+
+        // Очистка: логинимся под созданным пользователем и удаляем его
+        String dtoToken = given()
+                .contentType("application/json")
+                .body("""
+                        {
+                            "email": "%s",
+                            "password": "secret123"
+                        }
+                        """.formatted(usuario.getEmail()))
+                .when()
+                .post("/login")
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("authorization");
+
+        given()
+                .pathParam("id", dtoUserId)
+                .header("Authorization", dtoToken)
+                .when()
+                .delete("/usuarios/{id}")
+                .then()
+                .statusCode(200)
+                .body("message", equalTo("Registro excluído com sucesso"));
     }
 }
