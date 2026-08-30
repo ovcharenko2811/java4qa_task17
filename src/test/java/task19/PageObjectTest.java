@@ -11,14 +11,14 @@ public class PageObjectTest {
 
             loginPage
                     .open()
-                    .verifyLoginPageTitle()
+                    .verifyLoginPageHeader("Login Page")
                     .enterUsername("tomsmith")
                     .enterPassword("SuperSecretPassword!")
                     .clickLogin()
                     .verifySuccessMessage()
                     .verifyLogoutButtonVisible()
                     .clickLogout()
-                    .verifyLoginPageTitle();
+                    .verifyLoginPageHeader("Login Page");
         }
 
         @Test
@@ -27,7 +27,7 @@ public class PageObjectTest {
 
             loginPage
                     .open()
-                    .verifyElementalSeleniumLinkPresent()
+                    .verifyElementalSeleniumLinkPresent("Elemental Selenium")
                     .enterUsername("admin")
                     .enterPassword("1234")
                     .clickLogin()
